@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ConditionsScene" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/commun/conditions_scene.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+portee_visuelle = 620.0
+clapot = 0.35
+lumiere = 0.45
+vent = Vector2(0.8, -0.35)
+direction_soleil = Vector3(-0.93, -0.3, 0.34)

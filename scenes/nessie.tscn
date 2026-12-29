@@ -1,0 +1,32 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/nessie/nage.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/nessie/corps_anime.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/modeles/nessie.glb" id="3"]
+[ext_resource type="Resource" path="res://donnees/reglages_nage.tres" id="4"]
+[ext_resource type="Resource" path="res://donnees/conditions_dores.tres" id="5"]
+
+[sub_resource type="CapsuleShape3D" id="tronc"]
+radius = 0.92
+height = 4.6
+
+[sub_resource type="SphereShape3D" id="cou"]
+radius = 0.5
+
+[node name="Nessie" type="CharacterBody3D"]
+script = ExtResource("1")
+reglages = ExtResource("4")
+conditions = ExtResource("5")
+
+[node name="Tronc" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0.1)
+shape = SubResource("tronc")
+
+[node name="BaseCou" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2.9)
+shape = SubResource("cou")
+
+[node name="Corps" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Modele" parent="Corps" instance=ExtResource("3")]

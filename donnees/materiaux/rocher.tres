@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/peint.gdshader" id="1_up6ug"]
+[ext_resource type="Texture2D" path="res://assets/textures/roche_c.png" id="2_uu4ti"]
+[ext_resource type="Texture2D" path="res://assets/textures/motifs.png" id="3_24g8r"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_up6ug")
+shader_parameter/grain = ExtResource("2_uu4ti")
+shader_parameter/motifs = ExtResource("3_24g8r")
+shader_parameter/gain = 6.4
+shader_parameter/rugosite = 0.85
+shader_parameter/echelle = 0.42
+shader_parameter/force_grain = 0.85

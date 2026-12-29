@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/feuillage.gdshader" id="1_k4kbr"]
+[ext_resource type="Texture2D" path="res://assets/textures/feuillage.png" id="2_fnnxy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_k4kbr")
+shader_parameter/atlas = ExtResource("2_fnnxy")
+shader_parameter/souplesse = 0.1

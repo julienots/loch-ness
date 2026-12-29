@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/terrain.gdshader" id="1_021a0"]
+[ext_resource type="Texture2D" path="res://assets/textures/galets_c.png" id="2_vof52"]
+[ext_resource type="Texture2D" path="res://assets/textures/galets_n.png" id="3_1i2um"]
+[ext_resource type="Texture2D" path="res://assets/textures/lande_c.png" id="4_rh2qj"]
+[ext_resource type="Texture2D" path="res://assets/textures/limon_c.png" id="5_b0y54"]
+[ext_resource type="Texture2D" path="res://assets/textures/motifs.png" id="6_ifnyu"]
+[ext_resource type="Texture2D" path="res://assets/textures/roche_c.png" id="7_4hsp1"]
+[ext_resource type="Texture2D" path="res://assets/textures/roche_n.png" id="8_gcnaf"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_021a0")
+shader_parameter/galets = ExtResource("2_vof52")
+shader_parameter/galets_n = ExtResource("3_1i2um")
+shader_parameter/roche = ExtResource("7_4hsp1")
+shader_parameter/roche_n = ExtResource("8_gcnaf")
+shader_parameter/lande = ExtResource("4_rh2qj")
+shader_parameter/limon = ExtResource("5_b0y54")
+shader_parameter/motifs = ExtResource("6_ifnyu")

@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/lointain.gdshader" id="1_tdc8q"]
+[ext_resource type="Texture2D" path="res://assets/textures/motifs.png" id="2_gs4de"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tdc8q")
+shader_parameter/ciel_zenith = Vector3(0.055, 0.105, 0.165)
+shader_parameter/ciel_horizon = Vector3(0.215, 0.29, 0.325)
+shader_parameter/ciel_lueur = Vector3(0.9, 0.43, 0.17)
+shader_parameter/soleil_vers = Vector3(0.93, 0.1, -0.34)
+shader_parameter/motifs = ExtResource("2_gs4de")
+shader_parameter/brume = 0.0093

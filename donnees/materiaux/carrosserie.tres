@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/peint.gdshader" id="1_sy6m6"]
+[ext_resource type="Texture2D" path="res://assets/textures/limon_c.png" id="2_dg5um"]
+[ext_resource type="Texture2D" path="res://assets/textures/motifs.png" id="3_m1662"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_sy6m6")
+shader_parameter/grain = ExtResource("2_dg5um")
+shader_parameter/motifs = ExtResource("3_m1662")
+shader_parameter/gain = 8.5
+shader_parameter/rugosite = 0.28
+shader_parameter/echelle = 0.55
+shader_parameter/force_grain = 0.1
