@@ -66,6 +66,8 @@ func _ready() -> void:
 			l.set_meta(&"force", 1.0)
 			r.add_child(l)
 			eau.lampes.append(l)
+		else:
+			push_error("Reverbere introuvable, reflet perdu : " + v)
 
 	effets = EffetsNessie.new()
 	add_child(effets)

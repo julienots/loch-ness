@@ -342,6 +342,24 @@ func essai_errance() -> void:
 	vrai(absf(n.global_position.x) < 236 and absf(n.global_position.z) < 236, "reste dans la baie")
 
 
+func essai_decor_complet() -> void:
+	vrai(dores.eau.lampes.size() == 4, "quatre lampes se refletent sur l'eau")
+	for nom: String in ["Terrain", "Auberge", "Ponton", "Voitures", "Canots", "Murets", "Reverberes"]:
+		vrai(dores.has_node("Decor/" + nom), "decor present : " + nom)
+	var arbres := 0
+	var a_l_origine := 0
+	for m: MultiMeshInstance3D in dores.find_children("*", "MultiMeshInstance3D", true, false):
+		arbres += m.multimesh.instance_count
+		if m.multimesh.instance_count > 1:
+			a_l_origine += int(m.multimesh.get_instance_transform(0) == m.multimesh.get_instance_transform(1))
+	note("%d objets semes" % arbres)
+	vrai(arbres > 1500, "vegetation presente")
+	if DisplayServer.get_name() == "headless":
+		note("positions non lisibles sans rendu : relancer cet essai sous xvfb-run")
+	else:
+		vrai(a_l_origine == 0, "vegetation semee, pas empilee")
+
+
 # --- Barque ------------------------------------------------------------------
 
 func essai_barque_vire_sans_pivoter() -> void:
@@ -538,3 +556,59 @@ func essai_qualite_sans_effet_sur_la_perception() -> void:
 		await passer(5)
 		r.append([n.global_position, indices.size(), n.etat_corps().fraction_emergee()])
 	vrai((r[0][0] as Vector3).distance_to(r[1][0]) < 0.05 and r[0][1] == r[1][1] and is_equal_approx(r[0][2], r[1][2]), "economie et qualite donnent la meme partie")
+
+
+# --- Trajectoires enregistrees (partagees avec le Travail B) -------------------
+
+func _rejouer(nom: String) -> Dictionary:
+	var r := Rejeu.charger("res://tests/trajectoires/%s.json" % nom)
+	r.installer(n)
+	var m := {"x": [], "emerge": 0.0, "cou": 0.0, "sol": 0}
+	while not r.fini:
+		await get_tree().physics_frame
+		m["x"].append(n.global_position.x)
+		m["emerge"] = maxf(m["emerge"], n.etat_corps().fraction_emergee())
+		if n.emergence == EtatCorps.Emergence.COU:
+			m["cou"] += 1.0 / 60.0
+	return m
+
+
+func essai_trajectoire_est_ouest() -> void:
+	var m := await _rejouer("est_ouest")
+	var s := indices.filter(func(i: Indice) -> bool: return i.type == Indice.Type.SILLAGE and i.intensite > 0.12)
+	vrai(s.size() > 0, "des sillages marques")
+	var f := indices.filter(func(i: Indice) -> bool: return i.type == Indice.Type.FRAPPE_QUEUE)
+	vrai(f.size() == 1 and f[0].intensite > 0.5, "une grosse vague")
+	if f.size():
+		note("frappe a l'est, x %.1f, intensite %.2f" % [f[0].origine.x, f[0].intensite])
+		vrai(f[0].origine.x > dores.barque.global_position.x + 8.0, "vague a l'est")
+	var est := s.all(func(i: Indice) -> bool: return i.origine.x > dores.barque.global_position.x + 8.0)
+	note("%d sillages marques, x final %.1f, narines a l'air : %s" % [s.size(), m["x"][-1], n.tete_a_l_air()])
+	vrai(est, "tous les sillages restent a l'est de la barque")
+	vrai(m["x"][-1] < dores.barque.global_position.x - 8.0, "fin a l'ouest")
+	vrai(n.tete_a_l_air(), "respire a l'ouest")
+
+
+func essai_trajectoire_fantome() -> void:
+	var m := await _rejouer("fantome")
+	note("emersion maximale %.2f, indices marques %d, x final %.1f" % [m["emerge"], indices.filter(func(i: Indice) -> bool: return i.intensite > 0.12).size(), m["x"][-1]])
+	vrai(m["emerge"] == 0.0 and indices.all(func(i: Indice) -> bool: return i.intensite <= 0.12), "invisible")
+	vrai(m["x"][-1] > dores.barque.global_position.x + 5.0, "la coque est franchie")
+
+
+func essai_trajectoire_farceur() -> void:
+	await _rejouer("farceur")
+	var f := indices.filter(func(i: Indice) -> bool: return i.type == Indice.Type.FRAPPE_QUEUE)
+	vrai(f.size() == 1, "une frappe")
+	if f.size():
+		var o: Vector3 = f[0].origine
+		var ecart := Vector2(o.x - dores.barque.global_position.x, o.z - dores.barque.global_position.z).length()
+		note("frappe a %.1f m de la barque" % ecart)
+		vrai(ecart < 7.0, "frappe assez pres pour secouer la coque")
+
+
+func essai_trajectoire_vedette() -> void:
+	var m := await _rejouer("vedette")
+	note("cou deploye %.1f s" % m["cou"])
+	vrai(m["cou"] > 6.0, "assez longtemps pour une photo")
+	vrai(n.emergence == EtatCorps.Emergence.IMMERGE, "replonge a la fin")

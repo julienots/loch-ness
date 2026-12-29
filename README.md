@@ -19,4 +19,27 @@ Commence ta part du premier jalon à Dores.
 Précise ce que tu as fait, testé et ce qui reste à vérifier.
 ```
 
-Le dépôt contient pour l’instant le cahier de conception. Le premier jalon sera une partie de cache-cache jouable dans la baie de Dores.
+## État actuel
+
+La moitié « corps et baie » du premier jalon est jouable : nage tactile, plongée, narines, cou, pointe, coup de queue qui secoue la barque, rocher où respirer caché. **L’équipage ne voit rien encore** : le regard, la photo, l’album et la sauvegarde forment le travail de Codex. Rien n’a encore tourné sur un téléphone. Détail et chiffres dans le [rapport de qualité](RAPPORT-QUALITE.md).
+
+## Lancer, essayer, construire
+
+Moteur figé : **Godot 4.7.2 stable**, rendu Mobile.
+
+```bash
+godot --path . --import                 # une fois, après le clone
+godot --path .                          # jouer sur ordinateur
+outils/essayer.sh                       # tous les essais automatiques
+outils/construire_apk.sh                # APK arm64 signé dans build/
+```
+
+L’APK demande les modèles d’export Godot 4.7.2, Java 17 ou plus, `apksigner`, `zipalign` et `adb`. Les clés restent hors du dépôt.
+
+Au clavier : ZQSD ou flèches pour nager, espace pour monter, C pour plonger, E pour la queue, R pour le souffle, Maj pour la pointe. La souris remplace le doigt : glisser à droite tourne la vue.
+
+## Documents
+
+- [Répartition et suivi](docs/COOPERATION.md), [contrat commun](docs/CONTRAT.md)
+- [Parcours d’essai sur le A26](docs/PARCOURS-A26.md)
+- [Licences et origines](LICENCES.md)

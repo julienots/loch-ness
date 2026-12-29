@@ -1,0 +1,45 @@
+{
+ "nom": "farceur",
+ "but": "Approche profonde, coup de queue pres de la coque, retrait par le fond.",
+ "depart": [
+  1,
+  -4.5,
+  -4
+ ],
+ "cap": 90,
+ "segments": [
+  {
+   "duree": 3,
+   "direction": [
+    0,
+    0.45
+   ]
+  },
+  {
+   "duree": 1.6,
+   "vertical": 1
+  },
+  {
+   "duree": 1,
+   "direction": [
+    0,
+    0
+   ]
+  },
+  {
+   "duree": 1.4,
+   "queue": true
+  },
+  {
+   "duree": 2.5,
+   "vertical": -1
+  },
+  {
+   "duree": 8,
+   "direction": [
+    0,
+    -0.45
+   ]
+  }
+ ]
+}

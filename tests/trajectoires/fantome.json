@@ -1,0 +1,19 @@
+{
+ "nom": "fantome",
+ "but": "Traverser sous la coque sans aucun indice marque.",
+ "depart": [
+  -14,
+  -5,
+  -8
+ ],
+ "cap": 90,
+ "segments": [
+  {
+   "duree": 16,
+   "direction": [
+    0,
+    0.45
+   ]
+  }
+ ]
+}

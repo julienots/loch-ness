@@ -146,6 +146,13 @@ func dessous() -> void:
 	await cliche("dessous_2")
 	fin()
 
+func mesures() -> void:
+	Reglages.valeurs["mesures"] = true
+	await jouer()
+	await attendre(2.0)
+	await cliche("mesures")
+	fin()
+
 func ecrans() -> void:
 	# Tous les menus, l'un apres l'autre.
 	await attendre(0.8)

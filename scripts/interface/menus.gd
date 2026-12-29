@@ -224,6 +224,7 @@ func _options() -> void:
 	_interrupteur(g, "Vibrations", "vibrations")
 	_interrupteur(g, "Secousses de caméra", "secousses")
 	_interrupteur(g, "Élargir la vue avec la vitesse", "balancement")
+	_interrupteur(g, "Afficher les mesures", "mesures")
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 14)

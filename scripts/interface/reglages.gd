@@ -25,6 +25,7 @@ const DEFAUTS := {
 	"secousses": true,
 	"balancement": true,
 	"assistance_souffle": true,
+	"mesures": false,
 	"decalages": {},
 }
 

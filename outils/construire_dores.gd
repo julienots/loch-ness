@@ -330,6 +330,11 @@ func _rive() -> void:
 	for v: float in [-46.0, -8.0, 30.0]:
 		var q := _sur_rive(v, 4.35)
 		lot_lampes.append([acc["Reverbere"], _tr(q, cap_plage + PI)])
+		# Repere garde apres la fusion : l'eau y accroche son reflet.
+		var rep := Node3D.new()
+		rep.name = "Reverbere_%d" % int(v + 50)
+		rep.transform = _tr(q, cap_plage + PI)
+		ajouter(rep)
 	var v0 := -60.0
 	while v0 < 60.0:
 		var q := _sur_rive(v0, 3.9)

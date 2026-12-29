@@ -1,0 +1,27 @@
+{
+ "nom": "vedette",
+ "but": "Cou deploye face a la barque pendant 6 s, puis plongee.",
+ "depart": [
+  6,
+  -3,
+  10
+ ],
+ "cap": 0,
+ "segments": [
+  {
+   "duree": 5,
+   "vertical": 1
+  },
+  {
+   "duree": 6,
+   "direction": [
+    0,
+    0
+   ]
+  },
+  {
+   "duree": 3,
+   "vertical": -1
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "nom": "est_ouest",
+ "but": "Farceur : grosse vague a l'est, plongee, reapparition a l'ouest. La recherche doit rester a l'est.",
+ "depart": [
+  44,
+  -2.1,
+  14
+ ],
+ "cap": -90,
+ "segments": [
+  {
+   "duree": 3,
+   "direction": [
+    0,
+    0.94
+   ],
+   "vertical": 0
+  },
+  {
+   "duree": 1.2,
+   "direction": [
+    0,
+    0.5
+   ],
+   "vertical": 1
+  },
+  {
+   "duree": 1.2,
+   "direction": [
+    0,
+    0.3
+   ],
+   "queue": true
+  },
+  {
+   "duree": 2.5,
+   "direction": [
+    0,
+    0.5
+   ],
+   "vertical": -1
+  },
+  {
+   "duree": 8,
+   "direction": [
+    0,
+    0.94
+   ]
+  },
+  {
+   "duree": 3,
+   "direction": [
+    0,
+    0.3
+   ]
+  },
+  {
+   "duree": 4,
+   "direction": [
+    0,
+    0.3
+   ],
+   "vertical": 1
+  },
+  {
+   "duree": 2,
+   "direction": [
+    0,
+    0
+   ]
+  }
+ ]
+}

@@ -54,6 +54,7 @@ func _ready() -> void:
 	_date.text = "%s\n%s" % [dores.conditions.lieu, dores.conditions.date_affichee]
 	_date.modulate.a = 0.0
 	ui.add_child(_date)
+	ui.add_child(Mesures.new())
 	menus = Menus.new()
 	ui.add_child(menus)
 	_fondu = ColorRect.new()
@@ -72,6 +73,8 @@ func _ready() -> void:
 	commandes.pause_demandee.connect(suspendre)
 	commandes.premier_mouvement.connect(_premier_mouvement)
 	_aller_titre()
+	await RenderingServer.frame_post_draw
+	Mesures.demarrage_ms = Time.get_ticks_msec()
 
 
 func _au_noir(suite: Callable) -> void:
@@ -205,7 +208,7 @@ func _plan_titre() -> void:
 	_cam.fov = 50.0
 	o.y = h * 0.6 + 0.62 + sin(_t * 0.23) * 0.06
 	o.x += sin(_t * 0.11) * 0.35
-	_cam.look_at_from_position(o, Vector3(-4.6, 1.75, -5.0))
+	_cam.look_at_from_position(o, Vector3(-2.8, 1.75, -3.6))
 
 
 func _plan_ouverture() -> void:
