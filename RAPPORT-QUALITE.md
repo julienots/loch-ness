@@ -3,7 +3,7 @@
 | Preuve | État |
 |---|---|
 | Exécuté sur ordinateur | Oui : Linux, 4 cœurs, **sans carte graphique** (Vulkan simulé par llvmpipe) |
-| APK construit, signé, contenu contrôlé | Oui : arm64, Android 7 et plus, 47 Mo, seule permission : vibreur |
+| APK construit, signé, contenu contrôlé | Oui, aussi depuis un clone neuf : arm64, Android 7 et plus, 47 Mo, seule permission : vibreur |
 | Installé sur Android | **Non.** Aucun téléphone ni émulateur ici |
 | Mesuré sur le Galaxy A26 5G | **Non.** Voir [le parcours](docs/PARCOURS-A26.md) |
 
@@ -23,7 +23,7 @@
 | Obstacles | 180 s d'errance au hasard, jamais bloquée ni sous le sol |
 | Tactile | deux pouces, doigt volé, annulation, interruption, 48 dp minimum, mains inversées |
 | Qualité d'image | économie et qualité donnent la même partie |
-| Endurance | 10 min simulées, 155 Mio hors rendu, dérive 0 Mio |
+| Endurance | 10 min simulées, environ 155 Mio hors rendu, dérive de 0 à 4 Mio selon la passe |
 
 ## Relevé d'image sur ordinateur
 
