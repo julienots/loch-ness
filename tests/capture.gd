@@ -15,6 +15,16 @@ func _ready() -> void:
 
 func attendre(s: float) -> void:
 	var t := Horloge.temps + s
+	# Attente dessinée en petit (les particules avancent), fin en plein format.
+	var v := get_viewport()
+	var ech := v.scaling_3d_scale
+	var msaa := v.msaa_3d
+	v.msaa_3d = Viewport.MSAA_DISABLED
+	while Horloge.temps < t - 0.1:
+		v.scaling_3d_scale = 0.25
+		await get_tree().process_frame
+	v.scaling_3d_scale = ech
+	v.msaa_3d = msaa
 	while Horloge.temps < t:
 		await get_tree().process_frame
 
@@ -107,4 +117,52 @@ func rive() -> void:
 		await attendre(0.5)
 		i += 1
 		await cliche("rive_%d" % i)
+	fin()
+
+func dessous() -> void:
+	# Passage sous la barque, puis coup de queue au ras de l'eau.
+	p.menus.nouvelle_partie.emit()
+	await attendre(1.4)
+	toucher(0, Vector2(200, 560), true)
+	toucher(0, Vector2(200, 560), false)
+	await attendre(1.0)
+	p.get("_date").visible = false
+	var n: Nessie = p.dores.nessie
+	var b: Vector3 = p.dores.barque.global_position
+	n.placer(b + Vector3(-9, -5.0, 0), deg_to_rad(90))
+	p.dores.camera.recaler()
+	p.dores.camera.tangage = 0.30
+	toucher(0, Vector2(200, 560), true)
+	glisser(0, Vector2(200, 520))
+	await attendre(1.6)
+	await cliche("dessous_1")
+	toucher(0, Vector2.ZERO, false)
+	n.placer(b + Vector3(-7, -1.9, 1), deg_to_rad(-90))
+	p.dores.camera.recaler()
+	await attendre(0.6)
+	toucher(1, p.commandes.centre("queue"), true)
+	toucher(1, Vector2.ZERO, false)
+	await attendre(0.5)
+	await cliche("dessous_2")
+	fin()
+
+func ecrans() -> void:
+	# Tous les menus, l'un apres l'autre.
+	await attendre(0.8)
+	for e: String in ["OPTIONS", "COMMANDES", "CREDITS", "PAUSE"]:
+		var k: int = p.menus.Ecran[e]
+		p.menus.ouvrir(k, true)
+		await attendre(0.6)
+		await cliche("ecran_" + e.to_lower())
+	await edition()
+
+func edition() -> void:
+	# Par le vrai bouton, comme un joueur.
+	p.menus.ouvrir(p.menus.Ecran.OPTIONS, true)
+	await attendre(0.5)
+	for b: Button in p.menus.find_children("*", "Button", true, false):
+		if b.text.begins_with("Déplacer"):
+			b.pressed.emit()
+	await attendre(0.6)
+	await cliche("edition")
 	fin()

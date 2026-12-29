@@ -27,6 +27,7 @@ var _poussee: float = 0.0
 
 func _ready() -> void:
 	sync_to_physics = false
+	add_to_group(&"barques")
 	collision_layer = Couches.BATEAUX
 	collision_mask = 0
 	cap = -rotation.y

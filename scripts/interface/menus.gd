@@ -242,8 +242,11 @@ func _edition() -> void:
 	b.add_child(_bouton("Remettre en place", func() -> void: Reglages.ecrire("decalages", {}), 280))
 	b.add_child(_bouton("Terminé", func() -> void: retour(), 200))
 	var l := _label("Fais glisser un bouton pour le placer sous ton pouce.", 23, ThemeJeu.police_texte(), ThemeJeu.PAPIER)
-	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.offset_top = 122
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("outline_size", 7)
 	_corps.add_child(l)
 
 

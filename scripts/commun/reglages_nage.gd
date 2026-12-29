@@ -27,7 +27,7 @@ extends Resource
 ## Hauteur du centre du corps sous la surface selon la posture.
 @export var plafond_immerge: float = 2.05
 @export var plafond_narines: float = 1.75
-@export var plafond_cou: float = 1.30
+@export var plafond_cou: float = 0.95
 @export var plafond_dos: float = 0.55
 @export var delai_cou: float = 0.55
 

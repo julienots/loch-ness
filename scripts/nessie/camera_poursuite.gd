@@ -29,7 +29,8 @@ func _ready() -> void:
 	far = 2200.0
 	_sonde.radius = 0.35
 	_requete.shape = _sonde
-	_requete.collision_mask = Couches.TERRAIN | Couches.DECOR | Couches.BATEAUX
+	_requete.collision_mask = Couches.TERRAIN | Couches.DECOR | Couches.BATEAUX | Couches.OBJECTIF
+	_requete.collide_with_areas = true
 	process_physics_priority = 10
 
 
@@ -64,7 +65,7 @@ func secouer(force: float) -> void:
 func _pivot_vise() -> Vector3:
 	var p := nessie.global_position + nessie.avant() * 2.4 + Vector3.UP * 1.45
 	match nessie.emergence:
-		EtatCorps.Emergence.COU: p.y += 1.15
+		EtatCorps.Emergence.COU: p += Vector3.UP * 0.75 + Vector3(cos(cap), 0, sin(cap)) * 1.5
 		EtatCorps.Emergence.NARINES: p.y += 0.85
 	return p
 
@@ -84,7 +85,7 @@ func _physics_process(delta: float) -> void:
 		if nessie.emergence == EtatCorps.Emergence.IMMERGE:
 			t = -0.27 + nessie.assiette * 0.55
 		elif nessie.emergence == EtatCorps.Emergence.COU:
-			t = -0.07
+			t = -0.10
 		tangage = lerpf(tangage, t, (1.0 - exp(-0.9 * force * delta)) * poids)
 	_placer(delta)
 
@@ -93,6 +94,8 @@ func _placer(delta: float) -> void:
 	_pivot = _pivot.lerp(_pivot_vise(), 1.0 - exp(-9.0 * delta))
 	var allure := clampf(nessie.vitesse_avant / 12.0, 0.0, 1.0)
 	var voulue := lerpf(distance_min, distance_max, allure)
+	if nessie.emergence == EtatCorps.Emergence.COU:
+		voulue *= 0.76
 	fov = lerpf(fov, 65.0 + (6.0 * allure if Reglages.lire("balancement") else 0.0), 1.0 - exp(-3.0 * delta))
 	var sens := Vector3(-sin(cap) * cos(tangage), -sin(tangage), cos(cap) * cos(tangage))
 
@@ -108,8 +111,11 @@ func _placer(delta: float) -> void:
 	# Bascule air / eau : seuils écartés, durée minimale, bande interdite.
 	var h := Vagues.hauteur(p.x, p.z)
 	if _depuis_bascule > 0.45:
-		var veut_air := p.y > h + (1.0 if nessie.emergence == EtatCorps.Emergence.IMMERGE else -0.1)
-		var veut_eau := p.y < h - (0.30 if nessie.emergence == EtatCorps.Emergence.IMMERGE else 1.7)
+		# Immergée, elle garde l'objectif sous l'eau avec elle : vue de l'air,
+		# la tourbe la rendrait invisible. Il faut lever franchement la vue pour sortir.
+		var dessous := nessie.emergence == EtatCorps.Emergence.IMMERGE
+		var veut_air := p.y > h + (3.2 if dessous else -0.1)
+		var veut_eau := p.y < h + (1.8 if dessous else -1.7)
 		if sous_eau and veut_air:
 			sous_eau = false
 			_depuis_bascule = 0.0
@@ -128,6 +134,7 @@ func _placer(delta: float) -> void:
 	else:
 		_y_lisse = maxf(_y_lisse, h + marge_eau * 0.8)
 	p.y = _y_lisse
+	p = _hors_barque(p)
 	var regard := _pivot + nessie.avant() * allure * 1.6
 	if p.distance_squared_to(regard) > 0.01:
 		look_at_from_position(p, regard, Vector3.UP)
@@ -139,3 +146,14 @@ func _placer(delta: float) -> void:
 	else:
 		h_offset = 0.0
 		v_offset = 0.0
+
+
+## Dernier rempart : le recalage vertical peut ramener l'objectif dans une
+## barque que la sonde avait évitée. On le ressort alors par-dessus.
+func _hors_barque(p: Vector3) -> Vector3:
+	for b: Barque in get_tree().get_nodes_in_group(&"barques"):
+		var l := b.to_local(p)
+		if absf(l.x) < 1.5 and absf(l.z) < 3.45 and l.y > -0.2 and l.y < 2.6 and not sous_eau:
+			p.y += 2.6 - l.y
+			_y_lisse = p.y
+	return p

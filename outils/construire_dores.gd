@@ -239,6 +239,46 @@ func _poser(mesh: Mesh, base: String, pos: Vector3, cap: float, nom: String, por
 	return mi
 
 
+func _tr(pos: Vector3, cap: float, incl: Vector3 = Vector3.ZERO, ech: float = 1.0) -> Transform3D:
+	return Transform3D(Basis.from_euler(Vector3(incl.x, cap, incl.z)).scaled(Vector3.ONE * ech), pos)
+
+
+## Reunit des objets immobiles en un seul maillage par matiere : un appel de
+## dessin au lieu d'un par objet. lot = [[Mesh, Transform3D], ...]
+func _fondre(lot: Array, base: String, nom: String, ombre: bool = true) -> void:
+	var centre := Vector3.ZERO
+	for e: Array in lot:
+		centre += (e[1] as Transform3D).origin / lot.size()
+	var outils := {}
+	for e: Array in lot:
+		var m := e[0] as Mesh
+		for i in m.get_surface_count():
+			var mt := m.surface_get_material(i)
+			var cle := base
+			if mt and mt.resource_name.begins_with("Lampe"): cle = "lampe"
+			elif mt and mt.resource_name.begins_with("Feuillage"): cle = "feuillage"
+			if not outils.has(cle):
+				outils[cle] = SurfaceTool.new()
+			var t := e[1] as Transform3D
+			t.origin -= centre
+			(outils[cle] as SurfaceTool).append_from(m, i, t)
+	var r := ArrayMesh.new()
+	for cle: String in outils:
+		(outils[cle] as SurfaceTool).index()
+		(outils[cle] as SurfaceTool).commit(r)
+		r.surface_set_material(r.get_surface_count() - 1, mats[cle])
+	# La fusion perd les niveaux de detail de l'import : on les recalcule.
+	var im := ImporterMesh.from_mesh(r)
+	im.generate_lods(25.0, 60.0, [])
+	r = im.get_mesh()
+	var mi := MeshInstance3D.new()
+	mi.name = nom
+	mi.mesh = r
+	mi.position = centre
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ajouter(mi)
+
+
 func _solide(pos: Vector3, rot: Vector3, forme: Shape3D, couche: int, nom: String) -> void:
 	var b := StaticBody3D.new()
 	b.name = nom
@@ -276,28 +316,36 @@ func _rive() -> void:
 	_solide(p + Vector3(0, 4, 0), Vector3(0, cap_plage, 0), bx, Couches.DECOR, "MurAuberge")
 	var voit := _mailles("voitures")
 	var acc := _mailles("accessoires")
+	var lot_voitures: Array = []
+	var lot_canots: Array = []
+	var lot_murets: Array = []
+	var lot_lampes: Array = []
 	var i := 0
 	for v: float in [-34.0, -27.5, -20.5, 22.0, 28.5, 35.0]:
 		var q := _sur_rive(v, 4.75)
 		var suiv := _sur_rive(v + 2.0, 4.75)
 		var cap := atan2(-(suiv - q).x, -(suiv - q).z)
-		_poser(voit["Voiture%d" % (i % 3 + 1)], "carrosserie", q + Vector3(0, 0.02, 0), cap + (PI if i > 2 else 0.0), "Voiture_%d" % i, 260.0)
+		lot_voitures.append([voit["Voiture%d" % (i % 3 + 1)], _tr(q + Vector3(0, 0.02, 0), cap + (PI if i > 2 else 0.0))])
 		i += 1
 	for v: float in [-46.0, -8.0, 30.0]:
 		var q := _sur_rive(v, 4.35)
-		_poser(acc["Reverbere"], "peint", q, cap_plage + PI, "Reverbere_%d" % int(v + 50))
+		lot_lampes.append([acc["Reverbere"], _tr(q, cap_plage + PI)])
 	var v0 := -60.0
 	while v0 < 60.0:
 		var q := _sur_rive(v0, 3.9)
 		var s := _sur_rive(v0 + 4.0, 3.9)
 		var d := s - q
 		if absf(v0 - 2.0) > 5.0 and q != Vector3.ZERO and s != Vector3.ZERO:
-			_poser(acc["Muret"], "rocher", (q + s) * 0.5 + Vector3(0, -0.15, 0), atan2(-d.z, d.x), "Muret_%d" % int(v0 + 90), 200.0, Vector3(0, 0, asin(clampf(d.y / d.length(), -0.5, 0.5))), d.length() / 3.95)
+			lot_murets.append([acc["Muret"], _tr((q + s) * 0.5 + Vector3(0, -0.15, 0), atan2(-d.z, d.x), Vector3(0, 0, asin(clampf(d.y / d.length(), -0.5, 0.5))), d.length() / 3.95)])
 		v0 += 4.0
 	var canot := _mailles("canot")["Canot"] as Mesh
 	for a: Array in [[-22.0, 0.35, 0.5, 0.26], [-17.5, 0.30, 0.25, -0.24], [14.0, 0.38, 0.9, 0.22], [19.0, 0.62, 0.4, 0.28]]:
 		var q := _sur_rive(a[0], a[1])
-		_poser(canot, "peint", q + Vector3(0, 0.20, 0), cap_plage + a[2] - 0.4, "Canot_%d" % int(a[0] + 40), 260.0, Vector3(0.07, 0, a[3]))
+		lot_canots.append([canot, _tr(q + Vector3(0, 0.20, 0), cap_plage + a[2] - 0.4, Vector3(0.07, 0, a[3]))])
+	_fondre(lot_voitures, "carrosserie", "Voitures", false)
+	_fondre(lot_canots, "peint", "Canots", false)
+	_fondre(lot_murets, "rocher", "Murets", false)
+	_fondre(lot_lampes, "peint", "Reverberes", false)
 	# Ponton : part de la plage et avance vers le loch.
 	var pied := _sur_rive(-52.0, 0.25)
 	var dir := Vector3(-1, 0, 1).normalized()
@@ -374,8 +422,13 @@ func _rochers() -> void:
 		var b := Basis.from_euler(Vector3(rng.randf_range(-0.6, 0.6), rng.randf() * TAU, rng.randf_range(-0.6, 0.6))).scaled(Vector3(1, rng.randf_range(0.6, 1.1), 1) * s)
 		(tr if s > 1.1 else petits)[k].append(Transform3D(b, Vector3(x, h + s * 0.12, z)))
 		total += 1
+	var secteurs := {}
 	for k in 4:
-		_semer(m["Rocher%d" % (k + 1)], "rocher", tr[k], "Rochers_%d" % k, 0.0, true)
+		for t: Transform3D in tr[k]:
+			var s := Vector2i(floori(t.origin.x / 80.0), floori(t.origin.z / 80.0))
+			if not secteurs.has(s):
+				secteurs[s] = []
+			secteurs[s].append([m["Rocher%d" % (k + 1)], t])
 		_semer(m["Rocher%d_loin" % (k + 1)], "rocher", petits[k], "Cailloux_%d" % k, 110.0)
 		for i in tr[k].size():
 			var t: Transform3D = tr[k][i]
@@ -386,6 +439,8 @@ func _rochers() -> void:
 			var f := ConvexPolygonShape3D.new()
 			f.points = pts
 			_solide(t.origin, t.basis.orthonormalized().get_euler(), f, Couches.DECOR, "Roc_%d_%d" % [k, i])
+	for s: Vector2i in secteurs:
+		_fondre(secteurs[s], "rocher", "Rochers_%d_%d" % [s.x + 4, s.y + 4], false)
 
 
 ## Regroupe par secteur pour que le cadrage élimine ce qui est hors champ.

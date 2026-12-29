@@ -31,6 +31,7 @@ var _arc: float = 0.0
 var _v_arc: float = 0.0
 var _lacet_cou: float = 0.0
 var _v_lacet: float = 0.0
+var _lacet_lisse: float = 0.0
 var _tangage_cou: float = 0.0
 var _regard_lacet: float = 0.0
 var _regard_tangage: float = 0.0
@@ -86,6 +87,7 @@ func reposer() -> void:
 	_v_arc = 0.0
 	_lacet_cou = 0.0
 	_v_lacet = 0.0
+	_lacet_lisse = 0.0
 	_tangage_cou = 0.0
 	_regard_lacet = 0.0
 	_regard_tangage = 0.0
@@ -210,7 +212,9 @@ func _tronc_et_queue(delta: float, v: float) -> void:
 	var ondule := sin(_phase * 0.5) * 0.035 * _nage
 	_tourner(&"racine", 0.0)
 	var souffle := sin(Horloge.temps * 1.25) * 0.008 + _n.inspire * 0.03
-	_tourner(&"poitrine", souffle, _n.vitesse_lacet * 0.10 + ondule)
+	# Le tronc a une inertie : cinq metres de cou amplifient le moindre a-coup.
+	_lacet_lisse = lerpf(_lacet_lisse, _n.vitesse_lacet, 1.0 - exp(-5.0 * delta))
+	_tourner(&"poitrine", souffle, _lacet_lisse * 0.08 + ondule)
 	var prec_c := _n.cap
 	var prec_a := _n.assiette
 	var debut := _passe(_cap_passe, 1.0 / allure)

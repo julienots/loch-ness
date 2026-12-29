@@ -45,6 +45,19 @@ func _ready() -> void:
 	var c := CollisionShape3D.new()
 	c.shape = f
 	add_child(c)
+	# L'objectif ne doit jamais entrer parmi les passagers.
+	var garde := Area3D.new()
+	garde.name = "GardeObjectif"
+	garde.collision_layer = Couches.OBJECTIF
+	garde.collision_mask = 0
+	garde.monitoring = false
+	var bg := BoxShape3D.new()
+	bg.size = Vector3(2.3, 2.2, 6.2)
+	var cg := CollisionShape3D.new()
+	cg.shape = bg
+	cg.position = Vector3(0, 1.1, 0)
+	garde.add_child(cg)
+	add_child(garde)
 	var l := OmniLight3D.new()
 	l.light_color = Color("ffc574")
 	l.light_energy = 1.6

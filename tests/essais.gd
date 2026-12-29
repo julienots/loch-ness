@@ -489,6 +489,24 @@ func essai_camera_sans_demi_tour() -> void:
 	vrai(pire < 1.0, "aucun retournement brusque")
 
 
+func essai_camera_hors_de_la_barque() -> void:
+	## Tourner autour de la barque et en sortir : jamais d'objectif a bord.
+	var dedans := 0
+	for k in 12:
+		var a := TAU * k / 12.0
+		var b := dores.barque.global_position
+		n.placer(b + Vector3(sin(a) * 6.5, -1.9, cos(a) * 6.5), a + PI)
+		ordre.cap_camera = n.cap
+		ordre.vertical = 1.0 if k % 2 else 0.0
+		dores.camera.recaler()
+		for i in 90:
+			await get_tree().physics_frame
+			var l := dores.barque.to_local(dores.camera.global_position)
+			dedans += int(absf(l.x) < 1.1 and absf(l.z) < 3.0 and l.y > 0.0 and l.y < 2.0)
+	note("images avec l'objectif a bord : %d sur 1080" % dedans)
+	vrai(dedans == 0, "l'objectif n'entre jamais dans la barque")
+
+
 func essai_rejeu_identique() -> void:
 	var fins: Array[Vector3] = []
 	var comptes: Array[int] = []
