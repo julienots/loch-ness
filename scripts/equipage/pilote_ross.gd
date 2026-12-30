@@ -69,6 +69,9 @@ func conduire(m: MemoireRoss, photo_faite: bool) -> void:
 			var largeur := minf(m.rayon(), distance * 0.48)
 			calum.regard += cote * largeur * sin(t * 0.86)
 			isla.regard -= cote * largeur * sin(t * 1.19 + 0.45)
+			# Quand le cou disparaît, ils cherchent les rides à la surface.
+			calum.regard.y = Vagues.hauteur(calum.regard.x, calum.regard.z) + 0.12
+			isla.regard.y = Vagues.hauteur(isla.regard.x, isla.regard.z) + 0.12
 			calum.posture = Posture.PENCHE if t < 2.6 or distance < 8.0 else Posture.JUMELLES
 			isla.posture = Posture.PENCHE if t < 3.5 else Posture.GUETTE
 			if distance > 13.0 and t < 8.0:

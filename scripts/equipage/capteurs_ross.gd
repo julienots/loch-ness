@@ -23,6 +23,8 @@ var _meteo: ConditionsScene
 var _nessie: Nessie
 var _rayon := PhysicsRayQueryParameters3D.new()
 var _numero := 0
+var _viseur := Vector2.ZERO
+var _derniere_visee := -INF
 
 
 func _init(dores: Dores) -> void:
@@ -43,6 +45,23 @@ func degage(oeil: Vector3, point: Vector3) -> bool:
 	_rayon.from = oeil
 	_rayon.to = point
 	return _barque.get_world_3d().direct_space_state.intersect_ray(_rayon).is_empty()
+
+
+## L'eau n'a pas de collision opaque. À ras de l'eau, une crête peut
+## couper le rayon avant le museau. Même profil que celui de la coque.
+func _entre_les_vagues(oeil: Vector3, point: Vector3, distance: float) -> bool:
+	if point.y > 0.9 or distance < 1.0:
+		return true
+	var recul := (oeil - point) / distance
+	for pas in [0.65, 1.5, 3.0, 5.5, 9.0, 14.0]:
+		if pas >= distance:
+			break
+		var p := point + recul * float(pas)
+		if p.y > 0.9:
+			break
+		if p.y <= Vagues.hauteur(p.x, p.z):
+			return false
+	return true
 
 
 func _estimer(qui: String, sens: Observation.Sens, type: Indice.Type,
@@ -92,7 +111,7 @@ func examiner(corps: EtatCorps, marin: Marionnette, appareil: bool) -> Cadre:
 		var excentration := maxf(absf(d.dot(droite)) / FORMAT, absf(d.dot(haut))) / (z * tangente)
 		if (excentration > 1.0 if appareil else z < seuil * distance):
 			continue
-		if not degage(c.oeil, vise):
+		if not degage(c.oeil, vise) or not _entre_les_vagues(c.oeil, vise, distance):
 			continue
 		var part := p.poids * hauteur / maxf(0.001, 2.0 * p.rayon)
 		c.fraction += part
@@ -108,6 +127,16 @@ func examiner(corps: EtatCorps, marin: Marionnette, appareil: bool) -> Cadre:
 	c.distance_m = c.oeil.distance_to(cible)
 	var relative := corps.vitesse - _barque.avant() * _barque.allure
 	c.vitesse_angulaire = relative.slide(c.axe).length() / maxf(c.distance_m, 0.5)
+	if appareil:
+		# Déplacement apparent dans le viseur entre deux lectures, roulis
+		# et gestes d'Isla compris. Ne conserve aucune position du corps.
+		var v := cible - c.oeil
+		var cadre := Vector2(v.dot(droite), v.dot(haut)) / v.dot(c.axe)
+		var dt := Horloge.temps - _derniere_visee
+		if dt > 0.0 and dt < 0.15:
+			c.vitesse_angulaire = cadre.distance_to(_viseur) / dt
+		_viseur = cadre
+		_derniere_visee = Horloge.temps
 	if not appareil and c.fraction > 0.018 + 0.12 * c.distance_m / limite:
 		var qui := ISLA if marin == _barque.isla else CALUM
 		var erreur := maxf(0.3, c.distance_m * (0.055 if jumelles else 0.11))
@@ -151,7 +180,7 @@ func trace(i: Indice) -> Observation:
 				continue
 			if marin.direction_regard().dot(v.normalized()) < (0.966 if jumelles else 0.59):
 				continue
-			if degage(oeil, oeil + v):
+			if degage(oeil, oeil + v) and _entre_les_vagues(oeil, oeil + v, v.length()):
 				return _estimer(ISLA if marin.enfant else CALUM, Observation.Sens.VUE,
 						i.type, oeil, oeil + v, contraste, 1.2 + v.length() * 0.15)
 		return null
