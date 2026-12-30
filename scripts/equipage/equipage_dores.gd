@@ -23,6 +23,7 @@ var _declenche := false
 var _radio := INF
 var _texte := ""
 var _alerte := ""
+@onready var _reflet: MeshInstance3D = $Reflet
 
 
 func installer(dores: Dores) -> void:
@@ -64,6 +65,7 @@ func reinitialiser() -> void:
 	_dernier_pas = Horloge.temps
 	_prochain_regard = Horloge.temps
 	_pose = 0.0
+	_reflet.hide()
 	_radio = INF
 	_declenche = not album.photos.is_empty()
 
@@ -105,10 +107,30 @@ func _physics_process(_delta: float) -> void:
 	if memoire.etat == Etat.ABANDON:
 		_declenche = false
 	_pilote.conduire(memoire, _declenche or album.photos.size() >= AlbumRoss.VUES)
+	_eclat()
 	if t >= _radio:
 		_radio = INF
 		_son.jouer("vhf_ouverture", _barque.calum.position_oeil(), &"Air")
 		BusMonde.replique_dite.emit("Calum · VHF", _texte, _barque.calum.position_oeil())
+
+
+## Reflet du ciel sur le verre, bref et atténué par la pluie. Placé dans
+## le monde, il est occulté par le relief et disparaît de profil.
+func _eclat() -> void:
+	var phase := (_pose - 0.5) / 0.5
+	if phase <= 0.0 or phase >= 1.0:
+		_reflet.hide()
+		return
+	var isla := _barque.isla
+	var axe := isla.direction_regard()
+	var position := isla.position_oeil() + axe * 0.24
+	_reflet.global_transform = Transform3D(Basis.looking_at(-axe), position)
+	if not _reflet.visible:
+		_reflet.reset_physics_interpolation()
+		_reflet.show()
+	var intensite := sin(phase * PI) * minf(1.0, _conditions.lumiere * 2.2)
+	var verre := _reflet.material_override as ShaderMaterial
+	verre.set_shader_parameter("lumiere", intensite * (1.0 - _conditions.pluie * 0.85))
 
 
 func _armer(c: CapteursRoss.Cadre) -> void:
